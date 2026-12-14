@@ -25,7 +25,6 @@ token at a time.
 - [Project Structure](#project-structure)
 - [Technologies Used](#technologies-used)
 - [What I Learned](#what-i-learned)
-- [What's Next](#whats-next)
 
 ---
 
@@ -61,7 +60,7 @@ masked multi-head self-attention and a feed-forward network.
 ### Architecture
 
 ![GPT-2 Decoder-Only Transformer
-Architecture](.\architectures\decoder_transformer.png)
+Architecture](.\architectures\decsoder_transformer.png)
 
 ### Main parts
 
