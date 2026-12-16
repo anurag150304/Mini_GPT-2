@@ -1,0 +1,22 @@
+[project]
+name = "app"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [{ name = "Anurag Mishra", email = "anurag.mishra150304@gmail.com" }]
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi[standard]>=0.168.1",
+    "numpy>=2.5.5",
+    "pydantic>=2.14.4",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+    "transformers>=5.27.1",
+]
+
+[project.scripts]
+app = "backend:main"
+
+[build-system]
+requires = ["uv_build>=0.13.16,<0.14.0"]
+build-backend = "uv_build"
