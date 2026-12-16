@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from contextlib import asynccontextmanager
 from app.gpt2 import GPT2Inference
 from app.routes.chat_route import chat_router
+from fastapi.middleware.cors import CORSMiddleware
 
 
 @asynccontextmanager
@@ -21,11 +22,19 @@ async def model_init(app: FastAPI):
 
 API_PREFIX = "/api/v1"
 
+
 app = FastAPI(
     title="GPT-2",
     summary="Mini GPT-2 with 16 million parameters",
     version="0.1.0",
     lifespan=model_init,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
