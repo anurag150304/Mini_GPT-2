@@ -60,7 +60,7 @@ masked multi-head self-attention and a feed-forward network.
 ### Architecture
 
 ![GPT-2 Decoder-Only Transformer
-Architecture](.\architectures\decsoder_transformer.png)
+Architecture](.\architecture\decoder_transformer.png)
 
 ### Main parts
 
@@ -304,21 +304,17 @@ sometimes be repetitive, inconsistent, or grammatically imperfect.
 
 ## Project Structure
 
-The exact filenames may differ as the project evolves. A possible
-high-level layout is:
+The current `lab/` directory layout is:
 
 ```text
-GPT-2-Lab/
-│
-├── data/                 # Dataset or processed data
-├── tokenizer/            # Saved GPT-2 tokenizer files
-├── model/                # Saved model weights and configuration
-├── images/
-│   └── gpt2-decoder-architecture.png
-│
-├── notebooks/            # Experiments and implementation steps
-├── requirements.txt
-└── README.md
+lab/
+├── model/
+│   ├── config.json
+|   ├── tokenizer.json
+|   ├── tokenizer_config.json
+│   └── gpt2_model.pth
+├── main.ipynb
+└── practice.ipynb
 ```
 
 ## Technologies Used
