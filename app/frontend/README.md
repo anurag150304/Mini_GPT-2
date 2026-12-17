@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mini Chat GPT Frontend
 
-## Getting Started
+A responsive Next.js chat interface for the project’s GPT-2 inference API. It renders generated text as it arrives, keeps the active conversation readable, and handles pending and failed requests without losing the user’s prompt.
 
-First, run the development server:
+## Features
+
+- Responsive, keyboard-friendly chat UI with a scrollable conversation panel.
+- GPT-2 completion streamed into the assistant card as inference produces tokens.
+- Input validation, pending state, disabled duplicate sends, and visible request failures.
+- A small service layer that centralizes communication with the FastAPI backend.
+
+## Requirements
+
+- [Bun](https://bun.sh/) 1.4 or later (the lockfile uses Bun).
+- The backend running at `http://localhost:8080`.
+
+## Run locally
+
+From this directory:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install
+bun run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000` in a browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Useful commands:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+bun run lint
+bun run build
+bun run start
+```
 
-## Learn More
+## Architecture
 
-To learn more about Next.js, take a look at the following resources:
+```text
+app/page.tsx
+  └── useChat hook
+        └── chat service
+              ├── Axios client: standard JSON request
+              └── Fetch: Server-Sent Event stream
+                    └── FastAPI at :8080/api/v1
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Key files
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `app/page.tsx` renders the interactive chat page and manages the composer.
+- `hooks/useChat.ts` owns conversation records, streaming updates, loading state, and user-facing errors.
+- `services/chat.service.ts` reads the streaming API response and passes each generated-text update to the hook.
+- `lib/axios.ts` provides the shared API base URL and Axios client.
 
-## Deploy on Vercel
+## API contract
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The chat UI uses `POST /api/v1/model/chat/stream` with:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```json
+{ "prompt": "Once upon a time" }
+```
+
+The response is an SSE stream. Each event contains the complete generated continuation available at that point:
+
+```text
+data: {"generated_text":" there"}
+```
+
+The non-streaming `POST /api/v1/model/chat` endpoint remains available for other clients.
+
+## Configuration
+
+The API base URL is currently set in `lib/axios.ts`. If the backend runs on a different host or port, update `API_BASE_URL` there and configure the backend CORS origin accordingly.

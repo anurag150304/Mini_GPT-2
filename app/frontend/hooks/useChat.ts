@@ -1,20 +1,60 @@
 import { chatService } from "@/services/chat.service";
 import { useState } from "react";
 
-interface Chat {
+export interface Chat {
+    id: string;
     user: string;
-    agent: string;
+    agent?: string;
+    status: "pending" | "complete" | "error";
 }
 
-export function useChat(): [Chat[], (prompt: string) => Promise<void>] {
+export function useChat() {
     const [chats, appendChat] = useState<Chat[]>([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
     const sendChat = async (prompt: string) => {
-        const agent_res = await chatService.chat(prompt);
-        const chat: Chat = { user: prompt, agent: agent_res.generated_text, };
+        const trimmedPrompt = prompt.trim();
 
-        appendChat([...chats, chat]);
-    }
+        if (!trimmedPrompt || isLoading) {
+            return;
+        }
 
-    return [chats, sendChat]
+        const id = crypto.randomUUID();
+        setIsLoading(true);
+        setError(null);
+        appendChat((currentChats) => [
+            ...currentChats,
+            { id, user: trimmedPrompt, status: "pending" },
+        ]);
+
+        try {
+            await chatService.chatStream(trimmedPrompt, (generatedText) => {
+                appendChat((currentChats) =>
+                    currentChats.map((chat) =>
+                        chat.id === id ? { ...chat, agent: generatedText } : chat,
+                    ),
+                );
+            });
+            appendChat((currentChats) =>
+                currentChats.map((chat) =>
+                    chat.id === id
+                        ? { ...chat, status: "complete" }
+                        : chat,
+                ),
+            );
+        } catch {
+            const message = "The model is unavailable right now. Please try again.";
+            setError(message);
+            appendChat((currentChats) =>
+                currentChats.map((chat) =>
+                    chat.id === id ? { ...chat, status: "error" } : chat,
+                ),
+            );
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    return { chats, error, isLoading, sendChat };
 }
