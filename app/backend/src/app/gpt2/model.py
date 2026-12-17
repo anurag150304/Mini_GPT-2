@@ -1,6 +1,6 @@
 import os, json, torch
 from transformers import GPT2Tokenizer
-from app.gpt2.instance import GPT2 as GPT2Model
+from app.gpt2.inference import GPT2 as GPT2Model
 from pathlib import Path
 
 
@@ -113,3 +113,28 @@ class GPT2Inference:
             generated_ids[0],
             skip_special_tokens=True,
         )
+
+    def generate_text_stream(self, prompt: str):
+        """Yield the generated completion after each newly selected token."""
+        labels = self.tokenizer(prompt, return_tensors="pt")
+        generated_ids = labels["input_ids"].to(self.device)
+        completion_ids = []
+
+        with torch.inference_mode():
+            for _ in range(self.max_tokens):
+                context_ids = generated_ids[:, -self.context_size :]
+                logits = self.model(context_ids)
+                next_token_logits = logits[:, -1, :] / self.temperature
+                next_token = torch.argmax(next_token_logits, dim=-1, keepdim=True)
+
+                if next_token.item() == self.tokenizer.eos_token_id:
+                    break
+
+                generated_ids = torch.cat((generated_ids, next_token), dim=1)
+                completion_ids.append(next_token.item())
+
+                yield self.tokenizer.decode(
+                    completion_ids,
+                    skip_special_tokens=True,
+                    clean_up_tokenization_spaces=False,
+                )
