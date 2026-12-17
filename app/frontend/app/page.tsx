@@ -47,10 +47,10 @@ export default function Home() {
             <div className="mx-auto max-w-2xl space-y-8">
               {chats.map((chat) => (
                 <article key={chat.id} className="space-y-4">
-                  <div className="ml-auto w-fit max-w-[90%] break-words rounded-xl border border-[#1d3349] bg-[#1d3349] px-4 py-3 text-sm leading-6 whitespace-pre-wrap text-[#fbfaf6] sm:max-w-[75%]">
+                  <div className="ml-auto w-fit max-w-[90%] wrap-break-word rounded-xl border border-[#1d3349] bg-[#1d3349] px-4 py-3 text-sm leading-6 whitespace-pre-wrap text-[#fbfaf6] sm:max-w-[75%]">
                     {chat.user}
                   </div>
-                  <div className="w-fit max-w-[95%] break-words rounded-xl border border-[#d4dddf] border-l-2 border-l-[#7890a0] bg-[#f3f5f4] px-4 py-3 text-sm leading-6 whitespace-pre-wrap text-[#302f2b] sm:max-w-[85%]">
+                  <div className="w-fit max-w-[95%] wrap-break-word rounded-xl border border-[#d4dddf] border-l-2 border-l-[#7890a0] bg-[#f3f5f4] px-4 py-3 text-sm leading-6 whitespace-pre-wrap text-[#302f2b] sm:max-w-[85%]">
                     {chat.status === "pending" && !chat.agent && <span className="text-[#666158]">Generating a response…</span>}
                     {chat.status === "error" && <span className="text-[#9d3c2e]">The response could not be generated.</span>}
                     {chat.agent}
