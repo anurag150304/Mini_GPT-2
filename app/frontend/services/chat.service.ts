@@ -1,4 +1,4 @@
-import client, { API_BASE_URL } from "@/lib/axios";
+import client, { API_BASE_URL } from "@/lib/client";
 
 export const chatService = {
     async chat(prompt: string) {
