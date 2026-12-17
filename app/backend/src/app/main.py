@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from app.gpt2 import GPT2Inference
 from app.routes.chat_route import chat_router
 from fastapi.middleware.cors import CORSMiddleware
+from app.config.env import env
 
 
 @asynccontextmanager
@@ -17,14 +18,11 @@ async def model_init(app: FastAPI):
     try:
         yield
     finally:
-        app.state.model = None
-
-
-API_PREFIX = "/api/v1"
+        del app.state.model
 
 
 app = FastAPI(
-    title="GPT-2",
+    title=env.APP_TITLE,
     summary="Mini GPT-2 with 16 million parameters",
     version="0.1.0",
     lifespan=model_init,
@@ -32,15 +30,17 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=[env.CLIENT_URL],
+    allow_methods=["GET", "POST"],
 )
 
 
-@app.get(API_PREFIX)
+@app.get(env.API_PREFIX)
 def root():
-    return {"Hello": "World"}
+    return {
+        "status": "OK",
+        "message": "Welcome to the GPT-2 API. Use /api/v1/chat for chat functionality.",
+    }
 
 
-app.include_router(chat_router, prefix=API_PREFIX)
+app.include_router(chat_router, prefix=env.API_PREFIX)
