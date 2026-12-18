@@ -10,7 +10,6 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 # Configure uv
 ENV UV_COMPILE_BYTECODE=1
 ENV UV_LINK_MODE=copy
-ENV PYTHONUNBUFFERED=1
 
 # Copy dependency files
 COPY pyproject.toml uv.lock .python-version ./
@@ -23,6 +22,7 @@ COPY src/ ./src/
 
 # Activate virtual environment through PATH
 ENV PYTHONPATH="/app"
+ENV PYTHONUNBUFFERED=1
 ENV PATH="/app/.venv/bin:$PATH"
 
 # Start FastAPI
