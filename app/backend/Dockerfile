@@ -20,8 +20,6 @@ RUN uv sync --frozen --no-dev --no-install-project
 
 # Copy application source
 COPY src/ ./src/
-COPY model/ ./model/
-COPY params/ ./params/
 
 # Activate virtual environment through PATH
 ENV PATH="/app/.venv/bin:$PATH"
