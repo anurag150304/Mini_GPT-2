@@ -29,17 +29,12 @@ export function useChat() {
         ]);
 
         try {
-            await chatService.chatStream(trimmedPrompt, (generatedText) => {
-                appendChat((currentChats) =>
-                    currentChats.map((chat) =>
-                        chat.id === id ? { ...chat, agent: generatedText } : chat,
-                    ),
-                );
-            });
+            const res = await chatService.chat(trimmedPrompt);
+
             appendChat((currentChats) =>
                 currentChats.map((chat) =>
                     chat.id === id
-                        ? { ...chat, status: "complete" }
+                        ? { ...chat, agent: res.generated_text, status: "complete" }
                         : chat,
                 ),
             );
