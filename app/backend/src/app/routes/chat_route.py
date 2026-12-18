@@ -2,7 +2,7 @@ import json
 
 from fastapi import APIRouter, status, Request
 from fastapi.responses import StreamingResponse
-from app.schemas import ChatResponse, ChatRequest
+from app.schemas.chat_schema import ChatResponse, ChatRequest
 
 chat_router = APIRouter(
     prefix="/model",

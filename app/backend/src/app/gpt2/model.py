@@ -1,6 +1,6 @@
 import os, json, torch
 from transformers import GPT2Tokenizer
-from app.gpt2.inference import GPT2 as GPT2Model
+from .inference import GPT2 as GPT2Model
 from pathlib import Path
 
 
