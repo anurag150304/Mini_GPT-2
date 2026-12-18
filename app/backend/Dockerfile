@@ -27,4 +27,4 @@ COPY params/ ./params/
 ENV PATH="/app/.venv/bin:$PATH"
 
 # Start FastAPI
-CMD ["sh", "-c", "uvicorn src.app.main:app --host 0.0.0.0 --port ${PORT}"]
+CMD ["sh", "-c", "uvicorn src.app.main:app --host 0.0.0.0 --port ${PORT:-8080}"]
