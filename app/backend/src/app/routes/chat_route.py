@@ -1,8 +1,11 @@
 import json
+import logging
 
-from fastapi import APIRouter, status, Request
+from fastapi import APIRouter, HTTPException, status, Request
 from fastapi.responses import StreamingResponse
 from ..schemas import ChatResponse, ChatRequest
+
+logger = logging.getLogger(__name__)
 
 chat_router = APIRouter(
     prefix="/model",
@@ -16,7 +19,29 @@ chat_router = APIRouter(
     status_code=status.HTTP_200_OK,
 )
 def chat(request: ChatRequest, req: Request):
-    generated_text = req.app.state.model.generate_text(request.prompt)
+    model = getattr(req.app.state, "model", None)
+
+    if model is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Model is not loaded.",
+        )
+
+    if not request.prompt.strip():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Prompt must not be blank.",
+        )
+
+    try:
+        generated_text = model.generate_text(request.prompt)
+    except Exception:
+        logger.exception("Text generation failed.")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Text generation failed.",
+        )
+
     return ChatResponse(generated_text=generated_text)
 
 

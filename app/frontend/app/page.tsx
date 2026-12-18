@@ -70,6 +70,7 @@ export default function Home() {
               name="prompt"
               id="prompt"
               rows={2}
+              maxLength={4096}
               value={input}
               onChange={(event) => setInput(event.target.value)}
               onKeyDown={(event) => {

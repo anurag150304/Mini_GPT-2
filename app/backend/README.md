@@ -44,6 +44,15 @@ The API is available at `http://localhost:8080`. The interactive API documentati
 { "generated_text": "Once upon a time there was..." }
 ```
 
+Error responses use FastAPI's `{"detail": ...}` shape:
+
+| Status | When |
+| --- | --- |
+| 400 | Prompt is blank (whitespace only). |
+| 422 | Body is malformed or `prompt` is missing, not a string, empty, or longer than 4096 characters. |
+| 500 | Text generation or another unexpected server error failed. |
+| 503 | The model failed to load at startup. |
+
 ### Stream a completion
 
 `POST /api/v1/model/chat/stream`
