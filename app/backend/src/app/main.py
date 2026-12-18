@@ -1,9 +1,9 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
-from app.gpt2 import GPT2Inference
-from app.routes.chat_route import chat_router
+from .gpt2 import GPT2Inference
+from .routes.chat_route import chat_router
 from fastapi.middleware.cors import CORSMiddleware
-from app.config.env import env
+from .config.env import env
 
 
 @asynccontextmanager

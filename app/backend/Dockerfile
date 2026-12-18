@@ -22,6 +22,7 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY src/ ./src/
 
 # Activate virtual environment through PATH
+ENV PYTHONPATH="/app"
 ENV PATH="/app/.venv/bin:$PATH"
 
 # Start FastAPI
